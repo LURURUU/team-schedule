@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>專案進度排程 · 2026 Q2-Q3</title>
+<style>
+  :root{
+    --bg:#0f1729;
+    --panel:#161f35;
+    --panel-2:#1c2740;
+    --line:#283355;
+    --ink:#e8edf7;
+    --ink-dim:#9fb0d0;
+    --ink-soft:#6f80a4;
+    --c-director:#6366f1;
+    --c-server:#06b6d4;
+    --c-client:#f59e0b;
+    --c-prob:#ec4899;
+    --milestone:#22c55e;
+    --holiday:#475569;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",-apple-system,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,#1d2a4d 0%,transparent 60%),var(--bg);
+    color:var(--ink);
+    padding:40px 28px 64px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1500px;margin:0 auto;}
+
+  header.top{margin-bottom:28px;}
+  .eyebrow{font-size:12px;letter-spacing:.32em;color:var(--ink-soft);text-transform:uppercase;font-weight:600;}
+  h1{font-size:42px;font-weight:800;margin:8px 0 10px;letter-spacing:.01em;}
+  h1 .accent{background:linear-gradient(90deg,var(--c-director),var(--c-prob));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .subtitle{color:var(--ink-dim);font-size:15px;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:18px;margin:22px 0 26px;align-items:center;}
+  .legend .item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-dim);font-weight:600;}
+  .dot{width:12px;height:12px;border-radius:4px;}
+  .legend .sep{width:1px;height:18px;background:var(--line);}
+
+  /* highlight banner */
+  .banner{
+    display:flex;flex-wrap:wrap;gap:14px;margin-bottom:30px;
+  }
+  .stat{
+    flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;
+  }
+  .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;}
+  .stat.m1::before{background:var(--milestone);}
+  .stat.m2::before{background:var(--c-director);}
+  .stat.m3::before{background:var(--c-client);}
+  .stat.m4::before{background:var(--c-prob);}
+  .stat .k{font-size:12px;color:var(--ink-soft);font-weight:600;letter-spacing:.05em;}
+  .stat .v{font-size:22px;font-weight:800;margin-top:4px;}
+  .stat .v small{font-size:13px;font-weight:600;color:var(--ink-dim);}
+
+  /* grid */
+  .grid{
+    display:grid;
+    grid-template-columns:132px repeat(4,1fr);
+    gap:10px;
+  }
+  .col-head{
+    position:sticky;top:0;z-index:5;
+    padding:14px 16px;border-radius:12px;font-weight:800;font-size:15px;
+    display:flex;align-items:center;gap:10px;
+    background:var(--panel-2);border:1px solid var(--line);
+  }
+  .col-head .role-dot{width:14px;height:14px;border-radius:5px;}
+  .col-head.week-head{background:transparent;border:none;color:var(--ink-soft);font-size:12px;letter-spacing:.2em;justify-content:flex-end;}
+
+  .wk{
+    display:flex;flex-direction:column;justify-content:center;align-items:flex-end;
+    padding:14px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);
+    text-align:right;
+  }
+  .wk .num{font-size:11px;color:var(--ink-soft);font-weight:700;letter-spacing:.1em;}
+  .wk .range{font-size:15px;font-weight:800;margin-top:3px;white-space:nowrap;}
+
+  .cell{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:12px;display:flex;flex-direction:column;gap:7px;min-height:64px;
+    transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;
+  }
+  .cell:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 8px 26px rgba(0,0,0,.35);}
+  .cell.empty{background:transparent;border-style:dashed;border-color:#22305088;}
+
+  .task{
+    font-size:13px;line-height:1.45;color:var(--ink);
+    padding:7px 10px;border-radius:8px;background:var(--panel-2);
+    border-left:3px solid var(--accent);
+  }
+  .task .game{color:var(--accent);font-weight:700;}
+  .task.mtg{opacity:.92;}
+  .task.mtg::before{content:"MTG ";font-size:10px;font-weight:800;color:var(--ink-soft);letter-spacing:.05em;}
+
+  .task.milestone{
+    background:linear-gradient(90deg,rgba(34,197,94,.18),var(--panel-2));
+    border-left-color:var(--milestone);font-weight:700;
+  }
+  .task.milestone::after{content:"🚀";margin-left:6px;}
+
+  /* holiday row */
+  .holiday-row{
+    grid-column:1 / -1;
+    background:repeating-linear-gradient(45deg,#1a2540,#1a2540 14px,#16203a 14px,#16203a 28px);
+    border:1px solid var(--line);border-radius:12px;
+    padding:14px 20px;display:flex;align-items:center;gap:14px;color:var(--ink-dim);font-weight:700;
+  }
+  .holiday-row .tag{background:var(--holiday);color:#fff;padding:4px 12px;border-radius:20px;font-size:13px;}
+  .holiday-row .rng{color:var(--ink-soft);font-size:13px;font-weight:600;}
+
+  footer{margin-top:34px;color:var(--ink-soft);font-size:12px;text-align:center;}
+
+  @media(max-width:1100px){
+    .grid{grid-template-columns:1fr;}
+    .col-head.week-head{display:none;}
+    .col-head{position:static;}
+    .wk{flex-direction:row;justify-content:space-between;align-items:center;}
+    .role-block{margin-top:8px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Project Schedule · 2026</div>
+    <h1>一隊進度排程 — <span class="accent">三英無雙</span></h1>
+    <div class="subtitle">2026/06/01 – 07/31 ｜ 編導 · Server · Client · 機率 四職務週進度總覽</div>
+  </header>
+
+  <div class="banner">
+    <div class="stat m1"><div class="k">關鍵里程碑</div><div class="v">三英無雙上線 <small>7/29</small></div></div>
+    <div class="stat m2"><div class="k">排程期間</div><div class="v">8 週</div></div>
+    <div class="stat m3"><div class="k">涵蓋職務</div><div class="v">4 <small>編導/Server/Client/機率</small></div></div>
+    <div class="stat m4"><div class="k">主要專案</div><div class="v">三英無雙 <small>+ 餘燼之刃 、MTG</small></div></div>
+  </div>
+
+  <div class="legend">
+    <div class="item"><span class="dot" style="background:var(--c-director)"></span>編導</div>
+    <div class="item"><span class="dot" style="background:var(--c-server)"></span>Server</div>
+    <div class="item"><span class="dot" style="background:var(--c-client)"></span>Client</div>
+    <div class="item"><span class="dot" style="background:var(--c-prob)"></span>機率</div>
+    <span class="sep"></span>
+    <div class="item"><span class="dot" style="background:var(--milestone)"></span>里程碑 / 上線</div>
+    <div class="item"><span class="dot" style="background:var(--holiday)"></span>休假</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>製作日期 2026/06/01</footer>
+</div>
+
+<script>
+const roles = [
+  {key:"director", name:"編導",   color:"var(--c-director)"},
+  {key:"server",   name:"Server", color:"var(--c-server)"},
+  {key:"client",   name:"Client", color:"var(--c-client)"},
+  {key:"prob",     name:"機率",   color:"var(--c-prob)"},
+];
+
+// helper: t(text), mtg:true 標 MTG, ms:true 里程碑
+const T  = (t)=>({t});
+const M  = (t)=>({t,mtg:true});
+const MS = (t)=>({t,ms:true});
+
+const weeks = [
+  {num:"W1", range:"6/01–6/05", director:[T("加開【三英無雙】額外押注美術需求"),T("撰寫【三英無雙】程式規格書"),T("撰寫【黃金帝國 賽特版】美術規格"),T("撰寫【餘燼之刃】上線首週報告")],
+    server:[T("製作【法老王】不同 bet 不同輪帶"),T("撰寫出差報告"),M("【極速發發發】浮點數調整"),T("製作 GO 版道具卡")],
+    client:[M("【極速發發發】浮點數調整"),T("【餘燼之刃】銷售力簡報／部會分享準備"),T("【三英無雙】初版資源建立")],
+    prob:[T("【餘燼之刃】上線數據整理與驗證"),T("【餘燼之刃】上線週報機率撰寫"),T("撰寫出差報告"),T("製作【法老王】不同 BET 不同輪帶")]},
+
+  {num:"W2", range:"6/08–6/12", director:[M("【極速發發發】品檢"),M("驗收【戰神呂布】"),T("開立【黃金帝國 賽特版】美術會議"),T("撰寫【餘燼之刃】銷售力報告")],
+    server:[M("【極速發發發】品檢"),M("驗收【戰神呂布】"),T("製作 GO 版道具卡"),T("撰寫【餘燼之刃】銷售力報告")],
+    client:[M("【極速發發發】品檢"),M("驗收【戰神呂布】"),T("【三英無雙】初版架構設計")],
+    prob:[T("【餘燼之刃】機率快測說明備份撰寫"),T("【餘燼之刃】銷售力報告"),M("【雷霆之錘2】96 輪帶"),M("【戰神呂布】快測驗收")]},
+
+  {num:"W3", range:"6/15–6/19", director:[T("確認【三英無雙】平台美術回檔"),T("與 Client 確認【三英無雙】美術回檔"),T("撰寫 AI Agent 分享報告")],
+    server:[M("【極速發發發】上線"),T("【三英無雙】Server 與快測工具 & 神力卡盤面工具開發")],
+    client:[T("【三英無雙】美術回檔確認與開發")],
+    prob:[T("【三英無雙】給 server 快測規格及範例"),T("準備【餘燼之刃】銷售力報告"),M("【戰神呂布】96 輪帶")]},
+
+  {num:"W4", range:"6/22–6/26", director:[M("驗收【雷霆之錘2】"),T("建【三英無雙】道具卡 showid（含直播憑證）")],
+    server:[M("【戰神呂布】上線"),M("驗收【雷霆之錘2】"),T("【三英無雙】內部環境開啟")],
+    client:[M("驗收【雷霆之錘2】"),T("【三英無雙】開發／美術來回")],
+    prob:[T("【三英無雙】快測工具驗證"),T("【三英無雙】給 server 需統整數據"),M("【戰神呂布】上線"),T("機率社團報告（統計預測模型）")]},
+
+  {num:"W5", range:"6/29–7/03", director:[T("使用 AI Agent 製作【三英無雙】音樂音效"),T("撰寫【黃金帝國 賽特版】動態美術規格")],
+    server:[M("【雷霆之錘2】上線"),T("【三英無雙】串接與驗證")],
+    client:[T("AI 研究簡報"),T("【三英無雙】開發／美術來回")],
+    prob:[T("【三英無雙】機率調整 ＊預計完成中 bet 的所有模式")]},
+
+  {num:"W6", range:"7/06–7/10", director:[T("開立【三英無雙】網頁工具需求"),T("撰寫【三英無雙】品檢檢驗單"),T("設定【三英無雙】品檢相關設定")],
+    server:[T("【三英無雙】串接與驗證"),T("壓測")],
+    client:[T("【三英無雙】開發／美術來回")],
+    prob:[T("【三英無雙】機率調整 ＊高 bet 低 bet 及免遊高低切換")]},
+
+  {num:"W7", range:"7/13–7/17", director:[T("【三英無雙】顧問試玩"),T("【三英無雙】品檢"),T("撰寫【三英無雙】客服說明會簡報"),T("提供【三英無雙】營運需求")],
+    server:[T("【三英無雙】品檢與顧問試玩")],
+    client:[T("【三英無雙】開發／節奏優化"),T("【三英無雙】顧問試玩"),T("【三英無雙】品檢")],
+    prob:[T("【三英無雙】品檢"),T("顧問試玩"),T("機率優化"),T("壓測")]},
+
+  {num:"HOLIDAY", range:"7/20–7/24", holiday:true},
+
+  {num:"W8", range:"7/27–7/31", director:[T("撰寫【三英無雙】直播稿"),T("驗證【三英無雙】直播區（含直播內功能、憑證）"),T("開立【三英無雙】客服說明會"),T("驗證【三英無雙】外部 DB 設定值"),T("【三英無雙】上線前確認"),T("驗證【三英無雙】給獎工具"),MS("【三英無雙】上線（7/29）"),M("驗收【餘燼之刃】")],
+    server:[MS("【三英無雙】上線（7/29）"),M("驗收【餘燼之刃】")],
+    client:[MS("【三英無雙】上線（7/29）"),M("驗收【餘燼之刃】"),T("【戰神呂布】／【雷霆之錘】極速模式調整"),T("分析消除落下停輪聲")],
+    prob:[MS("【三英無雙】上線（7/29）"),T("【三英無雙】上線檢查（7/29）"),M("驗收【餘燼之刃】")]},
+];
+
+const grid = document.getElementById("grid");
+
+// header row
+grid.appendChild(el(`<div class="col-head week-head">週次</div>`));
+roles.forEach(r=>{
+  grid.appendChild(el(`<div class="col-head"><span class="role-dot" style="background:${r.color}"></span>${r.name}</div>`));
+});
+
+// rows
+weeks.forEach(w=>{
+  if(w.holiday){
+    grid.appendChild(el(`<div class="holiday-row"><span class="tag">小暑假</span><span class="rng">${w.range}</span><span>團隊休假週 — 無排程項目</span></div>`));
+    return;
+  }
+  grid.appendChild(el(`<div class="wk"><span class="num">${w.num}</span><span class="range">${w.range}</span></div>`));
+  roles.forEach(r=>{
+    const items = w[r.key]||[];
+    const cell = el(`<div class="cell" style="--accent:${r.color}"></div>`);
+    if(items.length===0){ cell.classList.add("empty"); }
+    items.forEach(it=>{
+      let cls="task";
+      if(it.mtg) cls+=" mtg";
+      if(it.ms)  cls+=" milestone";
+      cell.appendChild(el(`<div class="${cls}">${highlight(it.t)}</div>`));
+    });
+    grid.appendChild(cell);
+  });
+});
+
+function highlight(t){ return t.replace(/【([^】]+)】/g,'<span class="game">【$1】</span>'); }
+function el(html){ const d=document.createElement("div"); d.innerHTML=html.trim(); return d.firstChild; }
+</script>
+</body>
+</html>
+                                                                                                                                                                                                                                                                                                                        
